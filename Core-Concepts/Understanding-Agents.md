@@ -700,6 +700,134 @@ await memory.endSession(session.id);
 
 ---
 
+## Agent Identity
+
+While agents are ephemeral by default (existing only in memory during runtime), **Agent Identity** provides persistent, trackable identities that survive across sessions.
+
+### Ephemeral vs Persistent Agents
+
+| Aspect | Ephemeral Agent | Agent Identity |
+|--------|-----------------|----------------|
+| Lifetime | Single session | Permanent |
+| State | In-memory only | Persisted to SQLite |
+| Tracking | Runtime only | Full audit trail |
+| Versioning | None | Capabilities versioned |
+
+### Identity Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created: identity_create()
+    Created --> Active: identity_activate()
+    Created --> Active: autoActivate=true
+    Active --> Dormant: identity_deactivate()
+    Dormant --> Active: identity_activate()
+    Active --> Retired: identity_retire()
+    Dormant --> Retired: identity_retire()
+    Retired --> [*]
+```
+
+### Creating an Identity
+
+```javascript
+// Via MCP
+{
+  "tool": "identity_create",
+  "arguments": {
+    "agentType": "coder",
+    "displayName": "Primary Backend Coder",
+    "description": "Handles all backend feature development",
+    "capabilities": [
+      { "name": "write-typescript", "version": "5.0", "enabled": true },
+      { "name": "write-tests", "version": "1.0", "enabled": true }
+    ],
+    "metadata": { "team": "backend", "project": "api" },
+    "autoActivate": true
+  }
+}
+```
+
+### Identity Status
+
+| Status | Description | Transitions |
+|--------|-------------|-------------|
+| `created` | Just created, not yet active | → `active` |
+| `active` | Available for use | → `dormant`, `retired` |
+| `dormant` | Temporarily deactivated | → `active`, `retired` |
+| `retired` | Permanently retired | (terminal) |
+
+### Working with Identities
+
+```javascript
+// List active identities
+{
+  "tool": "identity_list",
+  "arguments": { "status": "active", "agentType": "coder" }
+}
+
+// Get identity by name
+{
+  "tool": "identity_get",
+  "arguments": { "displayName": "Primary Backend Coder" }
+}
+
+// Deactivate during maintenance
+{
+  "tool": "identity_deactivate",
+  "arguments": {
+    "agentId": "uuid",
+    "reason": "Scheduled maintenance"
+  }
+}
+
+// View audit trail
+{
+  "tool": "identity_audit",
+  "arguments": { "agentId": "uuid", "limit": 50 }
+}
+```
+
+### Audit Trail
+
+All identity changes are logged:
+
+```json
+{
+  "entries": [
+    {
+      "action": "status_change",
+      "previousStatus": "created",
+      "newStatus": "active",
+      "actorId": "user-123",
+      "timestamp": "2026-01-29T10:00:00Z"
+    },
+    {
+      "action": "metadata_update",
+      "actorId": "user-456",
+      "metadata": { "changedFields": ["capabilities"] },
+      "timestamp": "2026-01-29T11:00:00Z"
+    }
+  ]
+}
+```
+
+### When to Use Identities
+
+**Use Identities When:**
+- You need persistent tracking across sessions
+- Audit compliance is required
+- Managing a team of specialized agents
+- Capabilities need versioning
+
+**Use Ephemeral Agents When:**
+- Quick one-off tasks
+- Temporary exploratory work
+- No audit requirements
+
+See [Identity Tools](../MCP-Tools-Reference/Identity-Tools) for complete tool reference.
+
+---
+
 ## Advanced Topics
 
 ### Custom Agent Types

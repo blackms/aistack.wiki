@@ -39,14 +39,15 @@
 - [Security Auditor Agent](Agent-Guides/Security-Auditor-Agent) - Security audits, compliance
 
 ### MCP Tools Reference
-- **[Tools Overview](MCP-Tools-Reference/Tools-Overview)** - Complete list of 36 tools
+- **[Tools Overview](MCP-Tools-Reference/Tools-Overview)** - Complete list of 46 tools
 - [Agent Tools](MCP-Tools-Reference/Agent-Tools) - 6 tools for agent management
 - [Memory Tools](MCP-Tools-Reference/Memory-Tools) - 5 tools for memory operations
-- [Task Tools](MCP-Tools-Reference/Task-Tools) - 5 tools for task management
+- [Task Tools](MCP-Tools-Reference/Task-Tools) - 8 tools for task management + 5 consensus tools
 - [Session Tools](MCP-Tools-Reference/Session-Tools) - 4 tools for session management
 - [System Tools](MCP-Tools-Reference/System-Tools) - 3 tools for system status
 - [GitHub Tools](MCP-Tools-Reference/GitHub-Tools) - 7 tools for GitHub integration
 - [Review Loop Tools](MCP-Tools-Reference/Review-Loop-Tools) - 6 tools for adversarial review
+- [Identity Tools](MCP-Tools-Reference/Identity-Tools) - 8 tools for agent identity management
 
 ### Recipes & Examples
 - **[Recipes Index](Recipes-and-Examples/Recipes-Index)** - Categorized recipes by difficulty
@@ -87,14 +88,14 @@ aistack is a production-grade multi-agent orchestration framework that enables y
 - **Spawn specialized AI agents** - 11 agent types with distinct capabilities
 - **Coordinate complex tasks** - Hierarchical task management with message bus
 - **Maintain persistent memory** - SQLite with FTS5 full-text and vector search
-- **Integrate with Claude Code** - 36 MCP tools for seamless IDE integration
+- **Integrate with Claude Code** - 46 MCP tools for seamless IDE integration
 - **Run adversarial validation** - Coder ↔ Adversarial review loops
 - **Monitor in real-time** - React web dashboard with live updates
 
 ## System at a Glance
 
 ```
-11 agents · 36 MCP tools · 6 LLM providers · SQLite + FTS5 · Web dashboard · Adversarial review
+11 agents · 46 MCP tools · 6 LLM providers · SQLite + FTS5 · Web dashboard · Adversarial review
 ```
 
 ### Architecture
@@ -112,11 +113,15 @@ Claude Code ←→ MCP Server ←→ Agent Manager ←→ 11 Agent Types
 - **Multi-Agent Orchestration**: Coordinate coder, researcher, tester, reviewer, adversarial, architect, coordinator, analyst, devops, documentation, and security-auditor agents
 - **Adversarial Review Loop**: Iterative code validation with coder ↔ adversarial feedback (max 3 iterations)
 - **Persistent Memory**: SQLite with FTS5 full-text search and optional vector embeddings
-- **MCP Integration**: 36 tools exposed via Model Context Protocol for Claude Code
+- **MCP Integration**: 46 tools exposed via Model Context Protocol for Claude Code
 - **6 LLM Providers**: Anthropic, OpenAI, Ollama, ClaudeCode CLI, Gemini CLI, Codex
 - **Web Dashboard**: React 18 + Material-UI with real-time WebSocket updates
 - **GitHub Integration**: Issues, PRs, repo info via gh CLI
 - **Plugin System**: Runtime extensibility without modifying core
+- **Drift Detection**: Semantic drift monitoring with configurable thresholds to prevent task scope creep
+- **Consensus Checkpoints**: Human-in-the-loop approval for high-risk tasks
+- **Agent Identity**: Persistent agent identities with lifecycle management and audit trails
+- **Resource Monitoring**: Track and limit agent resource consumption with automatic intervention
 
 ---
 
@@ -149,7 +154,7 @@ See **[Installation](Getting-Started/Installation)** for detailed setup instruct
 
 ### For Developers
 1. [Agent Overview](Agent-Guides/Agent-Overview) - Detailed agent capabilities
-2. [Tools Overview](MCP-Tools-Reference/Tools-Overview) - All 36 MCP tools
+2. [Tools Overview](MCP-Tools-Reference/Tools-Overview) - All 46 MCP tools
 3. [Programmatic API](Advanced-Topics/Programmatic-API) - TypeScript SDK
 
 ### For Advanced Users
@@ -174,4 +179,4 @@ Contributions are welcome! See the [Contributing Guide](https://github.com/black
 
 ---
 
-<sub>Last updated: 2026-01-27 | Version: 1.3.1</sub>
+<sub>Last updated: 2026-01-29 | Version: 1.5.3</sub>

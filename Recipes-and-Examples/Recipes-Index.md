@@ -18,6 +18,8 @@ Practical recipes and examples organized by difficulty and use case.
 - [Multi-Agent Collaboration](Multi-Agent-Collaboration) - Coordinate multiple agents
 - [Adversarial Testing](Adversarial-Testing) - Security-focused testing
 - [Full-Stack Feature Development](Full-Stack-Feature-Development) - End-to-end feature
+- [Identity-Based Workflows](Identity-Based-Workflows) - Persistent agent identity management
+- [Consensus-Controlled Tasks](Consensus-Controlled-Tasks) - Human-in-the-loop approval workflows
 
 ---
 
@@ -40,6 +42,11 @@ Practical recipes and examples organized by difficulty and use case.
 
 ### Best Practices
 - [Memory Patterns](Memory-Patterns)
+
+### Governance & Control
+- [Identity-Based Workflows](Identity-Based-Workflows) - Persistent identities with audit trails
+- [Consensus-Controlled Tasks](Consensus-Controlled-Tasks) - Approval workflows for high-risk tasks
+- [Drift Monitoring](Drift-Monitoring) - Prevent task scope creep
 
 ---
 

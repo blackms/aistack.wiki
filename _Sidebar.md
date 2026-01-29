@@ -39,6 +39,7 @@
 * [System Tools](MCP-Tools-Reference/System-Tools)
 * [GitHub Tools](MCP-Tools-Reference/GitHub-Tools)
 * [Review Loop Tools](MCP-Tools-Reference/Review-Loop-Tools)
+* [Identity Tools](MCP-Tools-Reference/Identity-Tools)
 
 **Recipes**
 * [Index](Recipes-and-Examples/Recipes-Index)
@@ -57,6 +58,7 @@
 * [Vector Search Setup](Advanced-Topics/Vector-Search-Setup)
 * [Web Dashboard](Advanced-Topics/Web-Dashboard)
 * [Programmatic API](Advanced-Topics/Programmatic-API)
+* [Resource Monitoring](Advanced-Topics/Resource-Monitoring)
 
 **Reference**
 * [Architecture](Reference/System-Architecture)

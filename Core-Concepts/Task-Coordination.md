@@ -559,6 +559,215 @@ await coordinator.shutdown();
 
 ---
 
+## Drift Detection
+
+Drift detection prevents **semantic drift** - when subtasks gradually deviate from the original task scope. This is especially important in multi-agent systems where tasks can spawn subtasks recursively.
+
+### How Drift Detection Works
+
+```mermaid
+sequenceDiagram
+    participant Agent
+    participant DriftService
+    participant EmbeddingProvider
+    participant TaskStore
+
+    Agent->>DriftService: checkDrift(taskInput, parentId)
+    DriftService->>TaskStore: getAncestors(parentId, depth=3)
+    TaskStore-->>DriftService: ancestor tasks
+    DriftService->>EmbeddingProvider: embed(taskInput)
+    EmbeddingProvider-->>DriftService: embedding vector
+    loop For each ancestor
+        DriftService->>DriftService: cosineSimilarity(new, ancestor)
+    end
+    DriftService-->>Agent: {isDrift, similarity, action}
+```
+
+### Enabling Drift Detection
+
+```javascript
+// Via configuration
+{
+  "driftDetection": {
+    "enabled": true,
+    "threshold": 0.95,
+    "warningThreshold": 0.85,
+    "ancestorDepth": 3,
+    "behavior": "warn"
+  }
+}
+```
+
+### Using Drift Detection
+
+```javascript
+// Create task with parent link for drift checking
+{
+  "tool": "task_create",
+  "arguments": {
+    "agentType": "coder",
+    "input": "Implement user authentication",
+    "parentTaskId": "parent-task-uuid"
+  }
+}
+
+// Manually check for drift
+{
+  "tool": "task_check_drift",
+  "arguments": {
+    "taskInput": "Add shopping cart functionality",
+    "taskType": "coder",
+    "parentTaskId": "auth-task-uuid"
+  }
+}
+// Result: High drift detected - shopping cart unrelated to auth
+```
+
+### Drift Detection Behaviors
+
+| Behavior | Description |
+|----------|-------------|
+| `warn` | Log warning, allow task creation |
+| `prevent` | Block task creation if drift detected |
+
+### Monitoring Drift
+
+```javascript
+// Get drift metrics
+{
+  "tool": "task_drift_metrics",
+  "arguments": {
+    "since": "2026-01-01T00:00:00Z"
+  }
+}
+
+// View task relationships
+{
+  "tool": "task_get_relationships",
+  "arguments": {
+    "taskId": "task-uuid",
+    "direction": "both"
+  }
+}
+```
+
+---
+
+## Consensus Checkpoints
+
+Consensus checkpoints provide human-in-the-loop approval for high-stakes task creation, preventing uncontrolled agent recursion.
+
+### When Consensus is Required
+
+1. Task risk level is `high` or `medium`
+2. Task has a parent (is a subtask)
+3. Task depth is within configured `maxDepth`
+
+### How Consensus Works
+
+```mermaid
+sequenceDiagram
+    participant Agent
+    participant ConsensusService
+    participant Human
+    participant TaskStore
+
+    Agent->>ConsensusService: task_create(high-risk task)
+    ConsensusService->>ConsensusService: requiresConsensus() = true
+    ConsensusService->>TaskStore: createCheckpoint()
+    ConsensusService-->>Agent: {consensusRequired: true, checkpointId}
+
+    Note over Agent,Human: Task blocked until approved
+
+    Human->>ConsensusService: consensus_approve(checkpointId)
+    ConsensusService->>TaskStore: updateStatus('approved')
+    ConsensusService-->>Human: {success: true}
+
+    Agent->>ConsensusService: task_create (retry)
+    ConsensusService-->>Agent: {success: true, task}
+```
+
+### Enabling Consensus
+
+```javascript
+// Via configuration
+{
+  "consensus": {
+    "enabled": true,
+    "requireForRiskLevels": ["high", "medium"],
+    "reviewerStrategy": "adversarial",
+    "timeout": 300000,
+    "maxDepth": 5
+  }
+}
+```
+
+### Risk Level Estimation
+
+Risk is automatically estimated based on:
+
+```javascript
+// High risk agents
+["coder", "devops", "security-auditor"]
+
+// Medium risk agents
+["architect", "coordinator", "analyst"]
+
+// High risk patterns in input
+["delete", "remove", "drop", "deploy", "production",
+ "credentials", "secret", "password", "token", "api key"]
+
+// Medium risk patterns
+["modify", "update", "change", "configure", "install"]
+```
+
+### Working with Checkpoints
+
+```javascript
+// List pending checkpoints
+{
+  "tool": "consensus_list_pending",
+  "arguments": { "limit": 10 }
+}
+
+// Get checkpoint details
+{
+  "tool": "consensus_get",
+  "arguments": { "checkpointId": "checkpoint-uuid" }
+}
+
+// Approve checkpoint
+{
+  "tool": "consensus_approve",
+  "arguments": {
+    "checkpointId": "checkpoint-uuid",
+    "reviewedBy": "user-123",
+    "feedback": "Approved after review"
+  }
+}
+
+// Reject checkpoint (optionally partial)
+{
+  "tool": "consensus_reject",
+  "arguments": {
+    "checkpointId": "checkpoint-uuid",
+    "reviewedBy": "user-123",
+    "feedback": "Security concern",
+    "rejectedSubtaskIds": ["subtask-2"]
+  }
+}
+```
+
+### Reviewer Strategies
+
+| Strategy | Description |
+|----------|-------------|
+| `adversarial` | Spawn adversarial agent to review proposed tasks |
+| `different-model` | Use a different LLM model for review |
+| `human` | Wait for human approval (default timeout: 5 minutes) |
+
+---
+
 ## Advanced Topics
 
 ### Custom Task Queue

@@ -41,7 +41,26 @@ Health check for all components.
   "checks": {
     "database": true,
     "vectorSearch": true,
-    "github": false
+    "github": false,
+    "driftDetection": {
+      "enabled": true,
+      "embeddingProvider": "openai"
+    },
+    "consensus": {
+      "enabled": true,
+      "pendingCheckpoints": 2
+    },
+    "resourceExhaustion": {
+      "enabled": true,
+      "agentsTracked": 5,
+      "agentsByPhase": {
+        "normal": 3,
+        "warning": 1,
+        "intervention": 1,
+        "termination": 0
+      },
+      "pausedAgents": 1
+    }
   }
 }
 ```
